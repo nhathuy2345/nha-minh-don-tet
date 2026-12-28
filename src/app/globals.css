@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+.tet-icon {
+  display: inline-block;
+  vertical-align: -0.22em;
+  flex: none;
+  pointer-events: none;
+}
+
+.tet-nav {
+  background-image: linear-gradient(#fffdf044, #ffc44940);
+  box-shadow: inset 0 2px #fff9cc, 0 3px #a54b1e, 0 5px 8px #42190d44;
+}
+
+.tet-nav:focus-visible {
+  outline: 3px solid #fff1c1;
+  outline-offset: 3px;
+}
+
+.tet-nav .tet-icon {
+  filter: drop-shadow(0 2px 1px #713b2033);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tet-nav .tet-icon {
+    transition: transform 160ms ease-out;
+  }
+
+  .tet-nav:is(:hover, :focus-visible) .tet-icon {
+    transform: translateY(-2px) rotate(-5deg);
+  }
+
+  .tet-nav:active .tet-icon {
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tet-nav {
+    transition: none;
+    translate: none;
+    scale: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .tet-stats > div {
+    padding-inline: 4px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .tet-stats .tet-icon {
+    width: 17px;
+    height: 17px;
+  }
+}

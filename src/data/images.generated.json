@@ -1,0 +1,82 @@
+{
+  "/images/bg-cho-tet.jpg": {
+    "src": "/optimized/bg-cho-tet.webp",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/bg-nha-go.png": {
+    "src": "/optimized/bg-nha-go.webp",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/bg-nha-pho.png": {
+    "src": "/optimized/bg-nha-pho.webp",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/bg-pho-co.jpg": {
+    "src": "/optimized/bg-pho-co.webp",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/bg-san-dinh.jpg": {
+    "src": "/optimized/bg-san-dinh.webp",
+    "width": 1344,
+    "height": 756
+  },
+  "/images/bg-yard.png": {
+    "src": "/optimized/bg-yard.webp",
+    "width": 1920,
+    "height": 1080
+  },
+  "/images/chars/ba-cu-avatar.jpg": {
+    "src": "/optimized/chars/ba-cu-avatar.webp",
+    "width": 192,
+    "height": 192
+  },
+  "/images/chars/co-ba-avatar.jpg": {
+    "src": "/optimized/chars/co-ba-avatar.webp",
+    "width": 192,
+    "height": 192
+  },
+  "/images/items/bo-ban-ghe.png": {
+    "src": "/optimized/items/bo-ban-ghe.webp",
+    "width": 576,
+    "height": 489
+  },
+  "/images/items/cau-doi-do.png": {
+    "src": "/optimized/items/cau-doi-do.webp",
+    "width": 144,
+    "height": 576
+  },
+  "/images/items/dao.png": {
+    "src": "/optimized/items/dao.webp",
+    "width": 432,
+    "height": 576
+  },
+  "/images/items/den-long.png": {
+    "src": "/optimized/items/den-long.webp",
+    "width": 576,
+    "height": 576
+  },
+  "/images/items/mai.png": {
+    "src": "/optimized/items/mai.webp",
+    "width": 432,
+    "height": 576
+  },
+  "/images/items/noi-banh.png": {
+    "src": "/optimized/items/noi-banh.webp",
+    "width": 576,
+    "height": 576
+  },
+  "/images/items/quat.png": {
+    "src": "/optimized/items/quat.webp",
+    "width": 576,
+    "height": 576
+  },
+  "/images/landing-bg.png": {
+    "src": "/optimized/landing-bg.webp",
+    "width": 1344,
+    "height": 756
+  }
+}
