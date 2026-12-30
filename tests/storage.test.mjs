@@ -8,7 +8,7 @@ globalThis.localStorage = {
   setItem: (k,v) => disk.set(k,v),
   removeItem: k => disk.delete(k)
 };
-let remote, offline, readsFail, writes;
+let remote, offline, readsFail, losesResponse, writeRejection, writes;
 globalThis.mockClient = {
   from(table) {
     let row, insert;
@@ -24,9 +24,11 @@ globalThis.mockClient = {
         if (row) {
           writes++;
           if (offline) return {error:Error('offline')};
+          if (writeRejection) return {error:{code:writeRejection}};
           if (insert && remote) return {error:{code:'23505'}};
-          if (!insert && filters.updated_at !== remote.updated_at) return {data:null};
+          if (!insert && filters.updated_at !== remote?.updated_at) return {data:null};
           remote = structuredClone(row);
+          if (losesResponse) return {error:Error('response lost')};
         }
         return {data:structuredClone(remote)};
       }
@@ -40,7 +42,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   }
 });
-const {loadGame, createStorage, archivePending} = await import('../src/lib/game-storage.ts');
+const {loadGame, createStorage} = await import('../src/lib/game-storage.ts');
 hooks.deregister();
 const game = {stats:{coins:3500,goldBars:0,level:1,xp:0,energy:50,maxEnergy:50},
   quests:[], items:[], pot:{status:'empty'}, selectedHouseId:'nha-que', completedStages:[]};
@@ -48,6 +50,8 @@ beforeEach(()=>{
   disk.clear();
   offline=false;
   readsFail=false;
+  losesResponse=false;
+  writeRejection=undefined;
   writes=0;
   remote={updated_at:'2026-12-28T00:00:00.000000Z',game_data:game};
 });
@@ -73,7 +77,36 @@ test('guest import is marked only after confirmation and does not leak into anot
   remote=null;
   assert.equal((await loadGame('b')).saved,undefined);
 });
-test('no write on cloud read, offline game is recoverable and scoped to its owner',async()=>{
+test('loads the cloud copy and clears stale or malformed browser drafts for this account only', async () => {
+  const sibling = 'don-tet-pending-b';
+  disk.set(sibling, 'untouched');
+  for (const raw of ['invalid JSON', JSON.stringify({base:remote.updated_at, game_data:{...game,warmth:40}})]) {
+    disk.set('don-tet-pending-a', raw);
+    const loaded = await loadGame('a');
+    assert.deepEqual(loaded.saved, game);
+    assert.equal(disk.has('don-tet-pending-a'), false);
+  }
+  assert.equal(disk.get(sibling), 'untouched');
+  assert.equal(writes, 0);
+});
+
+test('a legacy first save initializes an empty account and is cleared only after confirmation', async () => {
+  remote = null;
+  const key = 'don-tet-pending-a';
+  const saved = {...game, warmth: 40};
+  disk.set(key, JSON.stringify({base:null, importing:true, game_data:saved}));
+  const loaded = await loadGame('a');
+  assert.deepEqual(loaded.saved, saved);
+  assert.ok(disk.has(key));
+  const storage = createStorage(loaded, () => {});
+  storage.save(loaded.saved);
+  await storage.flush();
+  assert.deepEqual(remote.game_data, saved);
+  assert.equal(disk.has(key), false);
+  assert.equal(disk.get('don-tet-guest-migrated-v1'), 'a');
+});
+
+test('no write on cloud read and offline account changes can retry in the same session without local storage',async()=>{
   const loaded=await loadGame('a');
   const storage=createStorage(loaded,()=>{});
   storage.save(loaded.saved);
@@ -84,44 +117,57 @@ test('no write on cloud read, offline game is recoverable and scoped to its owne
   storage.save(next);
   await storage.flush();
   assert.equal(storage.pending,true);
+  assert.equal(disk.size,0);
+  assert.deepEqual((await loadGame('a')).saved,game);
   offline=false;
-  assert.deepEqual((await loadGame('b')).saved,game);
-  const retry=await loadGame('a');
-  assert.deepEqual(retry.saved,next);
-  const resumed=createStorage(retry,()=>{});
-  resumed.save(retry.saved);
-  await resumed.flush();
+  await storage.retry();
   assert.deepEqual(remote.game_data,next);
+  assert.equal(storage.pending,false);
   assert.equal(disk.size,0);
 });
-test('concurrent remote change cannot be overwritten and can be archived',async()=>{
+test('concurrent remote change cannot be overwritten and reopening uses the account copy',async()=>{
   const loaded=await loadGame('a');
   const storage=createStorage(loaded,()=>{});
   storage.save(loaded.saved);
   remote.updated_at='2026-12-29T00:00:00.000000Z';
   storage.save({...game,warmth:30});
   await storage.flush();
-  assert.equal(storage.pending,true);
+  assert.equal(storage.requiresReload,true);
+  await storage.retry();
+  assert.equal(writes,1);
   assert.deepEqual(remote.game_data,game);
-  await assert.rejects(loadGame('a'));
-  assert.ok(archivePending('a'));
   assert.deepEqual((await loadGame('a')).saved,game);
-  assert.equal(JSON.parse([...disk.values()][0]).game_data.warmth,30);
+  assert.equal(disk.size,0);
+});
+
+test('a rejected game state requires the account copy instead of retrying the same change', async () => {
+  const messages = [];
+  const loaded = await loadGame('a');
+  const storage = createStorage(loaded, message => messages.push(message));
+  storage.save(loaded.saved);
+  writeRejection = 'P0001';
+  storage.save({...game, stats: {...game.stats, coins: game.stats.coins + 300}});
+  await storage.flush();
+  assert.equal(storage.requiresReload, true);
+  assert.match(messages.at(-1), /Máy chủ từ chối/);
+  await storage.retry();
+  assert.equal(writes, 1);
+  assert.deepEqual((await loadGame('a')).saved, game);
 });
 
 test('an acknowledged write with lost HTTP response is not replayed',async()=>{
   const loaded=await loadGame('a');
   const storage=createStorage(loaded,()=>{});
   storage.save(loaded.saved);
-  offline=true;
+  losesResponse=true;
   storage.save({...game,version:2,fireworkCount:1});
   await storage.flush();
-  const entry=JSON.parse(disk.get('don-tet-pending-a'));
-  remote={game_data:entry.game_data,updated_at:entry.updated_at.replace(/0{0,2}Z$/, '+00:00')};
-  offline=false;
-  const resumed=await loadGame('a');
-  assert.equal(resumed.pending,null);
-  assert.equal(resumed.saved.fireworkCount,1);
+  remote.updated_at = remote.updated_at.replace(/0{0,2}Z$/, '+00:00');
+  losesResponse=false;
+  await storage.retry();
+  assert.equal(writes,1);
+  assert.equal(storage.pending,false);
+  assert.equal((await loadGame('a')).saved.fireworkCount,1);
   assert.equal(disk.size,0);
 });
 test('reject unsupported versions without overwriting local guest progress',async()=>{

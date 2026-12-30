@@ -4,10 +4,12 @@ import { GameIcon } from '@/components/game/TetIcons';
 import { useState } from 'react';
 import GameImage from './GameImage';
 
-import { SHOP_ITEMS, DECORATION_BUNDLES, type ShopItem, type DecorationBundle } from '@/data/shop';
+import type { ShopItem, DecorationBundle } from '@/data/shop';
 
 interface ShopModalProps {
   coins: number;
+  shopItems: ShopItem[];
+  bundles: DecorationBundle[];
   onBuy: (item: ShopItem) => void;
   onBuyBundle: (bundle: DecorationBundle) => void;
   onClose: () => void;
@@ -15,6 +17,8 @@ interface ShopModalProps {
 
 export default function ShopModal({
   coins,
+  shopItems,
+  bundles,
   onBuy,
   onBuyBundle,
   onClose,
@@ -130,7 +134,8 @@ export default function ShopModal({
         <div className="min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_top,#fffdf7_0%,#FDF6E3_68%)] p-3 sm:p-5">
           {activeTab === 'items' ? (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-              {SHOP_ITEMS.map((item) => {
+              {shopItems.length === 0 && <p className="col-span-full text-center text-amber-950">Cửa hàng hiện chưa có vật phẩm.</p>}
+              {shopItems.map((item) => {
                 const canAfford = coins >= item.price;
                 return (
                   <div
@@ -168,9 +173,10 @@ export default function ShopModal({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {DECORATION_BUNDLES.map((bundle) => {
+              {bundles.length === 0 && <p className="col-span-full text-center text-amber-950">Cửa hàng hiện chưa có bộ trang trí.</p>}
+              {bundles.map((bundle) => {
                 const bundleItems = bundle.itemIds
-                  .map((id) => SHOP_ITEMS.find((item) => item.id === id))
+                  .map((id) => shopItems.find((item) => item.id === id))
                   .filter((item): item is ShopItem => item !== undefined);
                 const originalPrice = bundleItems.reduce(
                   (total, item) => total + item.price,

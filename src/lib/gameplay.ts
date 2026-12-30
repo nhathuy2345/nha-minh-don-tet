@@ -5,6 +5,10 @@ export function potReady(pot: CookingPot, now: number) {
     (pot.status === 'cooking' && (pot.endsAt === null || now >= pot.endsAt));
 }
 
+export function isHarvestablePlant(item: Pick<PlacedItem, 'imageUrl'>) {
+  return item.imageUrl.endsWith('/quat.png');
+}
+
 export function setStored(items: PlacedItem[], id: string, stored: boolean,
   available: (visible: PlacedItem[]) => { posX: number; posY: number }) {
   return items.map(item => {

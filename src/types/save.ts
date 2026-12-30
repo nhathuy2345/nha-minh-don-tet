@@ -1,7 +1,7 @@
 import type { JourneyProgress } from '../lib/gameplay';
 import type { AccessibilitySettings, AttendanceProgress, CookingPot, CoopMember, DailyMissionProgress,
   JournalEntry, PlacedItem, PlayerStats, Quest, StyleBranchId, TetQuestStageId, TetThemeCard } from './game';
-import type { HouseStyleId } from '@/components/game/HouseSelectModal';
+import type { HouseStyleId } from '@/data/houses';
 import type { TreeOrnament } from '@/components/game/MaiDecorModal';
 
 export interface GameSave {
@@ -30,9 +30,11 @@ export interface GameSave {
   journal?: JournalEntry[];
   accessibility?: AccessibilitySettings;
   collectiveWishes?: string[];
+  /** Legacy balance kept for compatibility with existing game saves. */
   fireworkCount?: number;
   bonusClaims?: string[];
   friendClaims?: string[];
   potPos?: { posX: number; posY: number };
   tutorialDone?: boolean;
+  starterHintsDismissed?: boolean;
 }

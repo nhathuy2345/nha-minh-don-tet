@@ -20,10 +20,15 @@ interface GiaoThuaOverlayProps {
   onRequireLogin: () => void;
   soundOn: boolean;
   onToggleSound: () => void;
-  fireworkCount: number;
-  onUseFirework: () => void;
   onWishSent: () => void;
   onCountdownDone: () => void;
+}
+
+interface FireworkQuota {
+  limit: number;
+  remaining: number;
+  accepted: boolean;
+  finishedLimit?: number;
 }
 
 interface LiveWish {
@@ -72,12 +77,13 @@ export default function GiaoThuaOverlay({
   onRequireLogin,
   soundOn,
   onToggleSound,
-  fireworkCount, onWishSent, onCountdownDone,
-  onUseFirework,
+  onWishSent, onCountdownDone,
 }: GiaoThuaOverlayProps) {
   const chatListRef = useRef<HTMLDivElement | null>(null);
   const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const sending = useRef(false);
+  const quotaRequest = useRef(0);
+  const [quota, setQuota] = useState<FireworkQuota | null>(null);
   const [sendNotice, setSendNotice] = useState('');
   const soundOnRef = useRef(soundOn);
 
@@ -145,6 +151,28 @@ export default function GiaoThuaOverlay({
   useEffect(() => {
     if (isOpen && isNewYearReached && targetMs === TET_2027_MS) onCountdownDone();
   }, [isOpen, isNewYearReached, targetMs, onCountdownDone]);
+
+  useEffect(() => {
+    if (!isOpen || !isLoggedIn) {
+      setQuota(null);
+      return;
+    }
+    let active = true;
+    const refresh = async () => {
+      if (sending.current) return;
+      const request = ++quotaRequest.current;
+      const { data } = await supabase.rpc('daily_fireworks');
+      if (active && request === quotaRequest.current && data) setQuota(data as FireworkQuota);
+    };
+    void refresh();
+    const timer = window.setInterval(refresh, 60_000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [isOpen, isLoggedIn]);
 
   // Supabase Realtime: Presence + Broadcast
   useEffect(() => {
@@ -222,10 +250,6 @@ export default function GiaoThuaOverlay({
       return false;
     }
     if (sending.current) return false;
-    if (launch && fireworkCount <= 0) {
-      setSendNotice('Hết pháo hoa. Hoàn thành Sổ Du Xuân để nhận thêm 10 lượt.');
-      return false;
-    }
     const channel = channelRef.current;
     if (!channel || channel.state !== 'joined') {
       setSendNotice('Chưa kết nối phòng Giao thừa. Hãy thử lại sau.');
@@ -235,26 +259,38 @@ export default function GiaoThuaOverlay({
     setSendNotice('');
     const wish = text.trim();
     try {
+      if (launch) {
+        const request = ++quotaRequest.current;
+        const { data, error } = await supabase.rpc('daily_fireworks', {
+          p_launch_id: crypto.randomUUID(), p_origin: myKey, p_wish: wish || null,
+          p_x: point?.x ?? (0.15 + Math.random() * 0.7),
+          p_y: point?.y ?? (0.15 + Math.random() * 0.45),
+        });
+        if (error || !data) throw new Error('firework request failed');
+        if (request !== quotaRequest.current || channelRef.current !== channel) return false;
+        const updatedQuota = data as FireworkQuota;
+        setQuota(updatedQuota);
+        if (!updatedQuota.accepted) {
+          const finishedLimit = updatedQuota.finishedLimit ?? 50;
+          setSendNotice(updatedQuota.limit < finishedLimit
+            ? `Đã hết lượt hôm nay. Hoàn thành Sổ Du Xuân để nâng hạn mức lên ${finishedLimit} lượt/ngày.`
+            : 'Đã hết lượt hôm nay. Lượt mới được cấp lúc 0 giờ Việt Nam.');
+          return false;
+        }
+        playChiuBum(soundOnRef.current);
+        if (wish) onWishSent();
+        return true;
+      }
       const result = await channel.send({
         type: 'broadcast',
-        event: launch ? 'firework' : 'wish',
-        payload: {
-          sender: playerName, originKey: myKey, wish: wish || undefined,
-          ...(launch && {
-            xRatio: point?.x ?? (0.15 + Math.random() * 0.7),
-            yRatio: point?.y ?? (0.15 + Math.random() * 0.45),
-          }),
-        },
+        event: 'wish',
+        payload: { sender: playerName, originKey: myKey, wish },
       });
       if (result !== 'ok') throw new Error('broadcast failed');
-      if (launch) {
-        onUseFirework();
-        playChiuBum(soundOnRef.current);
-      }
       if (wish) onWishSent();
       return true;
     } catch {
-      setSendNotice('Gửi chưa thành công. Chưa trừ lượt pháo hoa.');
+      setSendNotice(launch ? 'Chưa xác nhận được lượt bắn. Hãy kiểm tra kết nối và thử lại.' : 'Chưa gửi được lời chúc. Hãy thử lại.');
       return false;
     } finally {
       sending.current = false;
@@ -373,10 +409,10 @@ export default function GiaoThuaOverlay({
             <span className="h-2.5 w-2.5 animate-ping rounded-full bg-red-300" />
             <span><GameIcon name="live" /> LIVE</span>
           </button>
-          <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border-2 border-double border-[#D4AF37] bg-[rgba(62,18,18,.85)] px-3 py-2 text-xs font-extrabold text-[#FFE27A] shadow-lg backdrop-blur-md sm:text-sm">
+          {quota && <div className="hidden lg:inline-flex items-center gap-1.5 rounded-full border-2 border-double border-[#D4AF37] bg-[rgba(62,18,18,.85)] px-3 py-2 text-xs font-extrabold text-[#FFE27A] shadow-lg backdrop-blur-md sm:text-sm">
             <span aria-hidden="true" className="text-base"><GameIcon name="firework" /></span>
-            Pháo hoa Lộc Xuân: {fireworkCount}
-          </div>
+            Còn {quota.remaining}/{quota.limit} lượt hôm nay
+          </div>}
           <button
             type="button"
             onClick={() => {
@@ -610,14 +646,14 @@ export default function GiaoThuaOverlay({
             onClick={async () => {
               if (await sendToRoom(true)) setWatchSky(true);
             }}
-            disabled={isLoggedIn && fireworkCount <= 0}
+            disabled={quota?.remaining === 0}
             className="rounded-full border border-[#D4AF37] bg-gradient-to-r from-[#9E1B1B] to-[#C0392B] px-4 py-2 text-xs font-bold text-white shadow-lg transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:text-sm"
           >
             {!isLoggedIn
               ? 'Đăng nhập để bắn pháo hoa'
-              : fireworkCount > 0
-                ? <><GameIcon name="firework" /> Bắn pháo hoa ({fireworkCount})</>
-                : 'Hết pháo hoa'}
+              : quota?.remaining === 0
+                ? `Đã hết ${quota.limit} lượt hôm nay`
+                : <><GameIcon name="firework" /> Bắn pháo hoa{quota && ` (${quota.remaining}/${quota.limit})`}</>}
           </button>
           <button
             type="button"
@@ -665,7 +701,7 @@ export default function GiaoThuaOverlay({
         wishes={liveWishes}
         onSendComment={text => sendToRoom(false, text)}
         onLaunch={() => sendToRoom(true)}
-        fireworkCount={fireworkCount}
+        fireworkCount={quota?.remaining}
         sendNotice={sendNotice}
       />}
     </div>

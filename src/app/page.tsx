@@ -1,11 +1,21 @@
 import { GameIcon } from '@/components/game/TetIcons';
+import Image from 'next/image';
 import Link from 'next/link';
 import HouseCard, { HouseCardData } from '@/components/landing/HouseCard';
 import LandingHeader from '@/components/landing/LandingHeader';
 import LandingFooter from '@/components/landing/LandingFooter';
-import TetAmbience from '@/components/landing/TetAmbience';
 import FireworkShowcase from '@/components/landing/FireworkShowcase';
+import TetCountdown from '@/components/landing/TetCountdown';
 import styles from './landing.module.css';
+
+const courtyard = '/optimized/tet-2027-courtyard.webp';
+
+const activities = [
+  { name: 'Trang trí nhà cửa', detail: 'Chọn sân nhà và bày biện đón Tết', href: '#houses', image: '/optimized/bg-yard.webp' },
+  { name: 'Hành trình đón Tết', detail: 'Làm nhiệm vụ và sưu tập dấu Du Xuân', href: '/game?open=tet-hub', image: '/optimized/bg-cho-tet.webp' },
+  { name: 'Cửa hàng Tết', detail: 'Chọn cây mai, lồng đèn và bàn ghế', href: '/game?open=shop' },
+  { name: 'Bắn pháo hoa online', detail: 'Cùng đón Giao thừa và gửi lời chúc', href: '/game?open=fireworks', image: courtyard },
+];
 
 const houses: HouseCardData[] = [
   {
@@ -88,32 +98,45 @@ const guideSteps = [
 export default function LandingPage() {
   return (
     <main className={styles.landing} id="home">
-      <TetAmbience />
       <LandingHeader />
 
       <section className={styles.hero} aria-labelledby="hero-title">
-        <div className={styles.fireworkLeft} aria-hidden="true" />
-        <div className={styles.fireworkRight} aria-hidden="true" />
+        <div className={styles.heroArtwork} aria-hidden="true">
+          <Image src={courtyard} alt="" fill fetchPriority="high" sizes="(max-width: 700px) 100vw, 96vw" />
+        </div>
+        <div className={styles.heroOrnaments} aria-hidden="true" />
         <div className={styles.heroContent}>
-          <p className={styles.eyebrow}>Tết sum vầy, nhà thêm vui</p>
-          <h1 id="hero-title">
-            ĐÓN TẾT
-            <span>NHÀ MÌNH</span>
-          </h1>
+          <TetCountdown />
+          <h1 id="hero-title">Cùng cả nước đón Tết <span>Bắn pháo hoa online</span></h1>
           <p className={styles.heroDescription}>
-            Tự tay trang trí sân nhà, nấu bánh chưng đón xuân cùng gia đình ngay trên trình duyệt — không cần tải,
-            chơi mượt trên cả máy tính và điện thoại.
+            Trang trí nhà cửa, gói bánh chưng và đón Giao thừa sum vầy.
           </p>
-          <Link className={styles.playButton} href="/game">
-            <span className={styles.playButtonTitle}>CHƠI NGAY MIỄN PHÍ</span>
-            <span className={styles.playButtonCaption}>Không cần tải · Chơi trên Web và Điện thoại</span>
-          </Link>
-          <div className={styles.heroBadges}>
-            <a href="#events"><GameIcon name="spark" /> Sự kiện Tết 2027</a>
-            <a href="#features"><GameIcon name="lixi" /> Nhiệm vụ và quà mỗi ngày</a>
+          <div className={styles.heroActions}>
+            <Link className={styles.playButton} href="/game"><GameIcon name="spark" /> Chơi ngay trên web</Link>
+            <Link className={styles.heroSecondary} href="#events">Thử pháo hoa</Link>
           </div>
         </div>
       </section>
+
+      <nav className={styles.activities} aria-label="Hoạt động Tết">
+        {activities.map(({ name, detail, href, image }) => (
+          <Link className={styles.activity} key={href} href={href}>
+            {image ? (
+              <div className={`${styles.activityArtwork} ${image === courtyard ? styles.fireworkArtwork : ''}`}>
+                <Image src={image} alt="" fill sizes="(max-width: 700px) 48vw, 250px" />
+              </div>
+            ) : (
+              <div className={styles.shopArtwork} aria-hidden="true">
+                <Image src="/optimized/items/mai.webp" alt="" width={100} height={100} />
+                <Image src="/optimized/items/bo-ban-ghe.webp" alt="" width={150} height={102} />
+                <Image src="/optimized/items/den-long.webp" alt="" width={52} height={68} />
+              </div>
+            )}
+            <span className={styles.activityTitle}>{name}</span>
+            <span className={styles.activityDetail}>{detail}</span>
+          </Link>
+        ))}
+      </nav>
 
       <section className={styles.housesSection} id="houses" aria-labelledby="houses-title">
         <div className={styles.sectionHeading}>

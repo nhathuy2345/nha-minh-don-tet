@@ -353,7 +353,6 @@ export const FULL_FESTIVE_ITEMS: PlacedItem[] = [
     defaultPosX: 66,
     defaultPosY: 66,
     zIndex: 20,
-    isReady: true,
   },
   {
     id: 'den-long-full',

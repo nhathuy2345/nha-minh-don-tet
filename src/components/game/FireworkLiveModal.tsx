@@ -29,7 +29,7 @@ interface FireworkLiveModalProps {
   wishes: LiveComment[];
   onSendComment: (text: string) => Promise<boolean>;
   onLaunch: () => Promise<boolean>;
-  fireworkCount: number;
+  fireworkCount?: number;
   sendNotice: string;
 }
 
@@ -313,8 +313,9 @@ export default function FireworkLiveModal({
         <button
           type="button"
           onClick={() => handleSendReaction('🎆')}
-          aria-label={`Bắn pháo hoa, còn ${fireworkCount} lượt`}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/40 bg-black/45 text-xl backdrop-blur-md transition hover:scale-110 active:scale-90"
+          disabled={fireworkCount === 0}
+          aria-label={fireworkCount === undefined ? 'Bắn pháo hoa' : `Bắn pháo hoa, còn ${fireworkCount} lượt hôm nay`}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-amber-300/40 bg-black/45 text-xl backdrop-blur-md transition hover:scale-110 active:scale-90 disabled:opacity-50"
         >
           🎆 <span className="text-xs">{fireworkCount}</span>
         </button>

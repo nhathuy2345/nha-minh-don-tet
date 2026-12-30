@@ -6,8 +6,9 @@ import styles from '@/app/landing.module.css';
 
 const NAV_ITEMS = [
   { href: '/#home', label: 'Trang chủ' },
-  { href: '/#features', label: 'Tính năng' },
-  { href: '/#houses', label: 'Kiểu nhà' },
+  { href: '/game?open=tet-hub', label: 'Hành trình Tết' },
+  { href: '/game?open=shop', label: 'Cửa hàng Tết' },
+  { href: '/game?open=fireworks', label: 'Giao thừa online' },
   { href: '/#events', label: 'Sự kiện' },
   { href: '/#guide', label: 'Hướng dẫn' },
 ];
@@ -19,7 +20,7 @@ export default function LandingHeader() {
     <header className={styles.header}>
       <div className={styles.headerInner}>
         <Link className={styles.brand} href="/" aria-label="Đón Tết Nhà Mình">
-          <span className={styles.brandName}>ĐÓN TẾT NHÀ MÌNH</span>
+          <span className={styles.brandName}>ĐÓN TẾT <br />NHÀ MÌNH</span>
           <span className={styles.brandTagline}>GAME WEB MỪNG XUÂN 2027</span>
         </Link>
 
@@ -36,6 +37,7 @@ export default function LandingHeader() {
         </nav>
 
         <div className={styles.headerActions}>
+          <Link className={styles.accountButton} href="/game?open=account">Đăng nhập</Link>
           <Link className={styles.headerButton} href="/game">
             CHƠI NGAY
           </Link>
@@ -64,6 +66,7 @@ export default function LandingHeader() {
               {item.label}
             </Link>
           ))}
+          <Link href="/game?open=account" onClick={() => setMenuOpen(false)}>Đăng nhập</Link>
         </nav>
       )}
     </header>

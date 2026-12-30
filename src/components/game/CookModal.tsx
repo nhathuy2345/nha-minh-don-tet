@@ -4,7 +4,6 @@ import { GameIcon } from '@/components/game/TetIcons';
 import { useEffect, useState } from 'react';
 import { CookingPot } from '@/types/game';
 import { potReady } from '@/lib/gameplay';
-import { COOK_ENERGY_COST } from '@/lib/game-energy';
 
 const INGREDIENTS = [
   { id: 'la-dong', label: 'Lá dong', icon: 'leaves' as const },
@@ -16,6 +15,7 @@ const INGREDIENTS = [
 interface CookModalProps {
   pot: CookingPot;
   energy: number;
+  cookEnergy: number;
   onStartCook: () => void;
   onHarvest: () => void;
   onClose: () => void;
@@ -24,6 +24,7 @@ interface CookModalProps {
 export default function CookModal({
   pot,
   energy,
+  cookEnergy,
   onStartCook,
   onHarvest,
   onClose,
@@ -42,7 +43,7 @@ export default function CookModal({
   const rewardCoins = pot.status === 'cooking' && pot.endsAt !== null ? 2000 : 500;
   const rewardXp = pot.status === 'cooking' && pot.endsAt !== null ? 40 : 20;
   const hasIngredients = selected.length === INGREDIENTS.length;
-  const hasEnoughEnergy = energy >= COOK_ENERGY_COST;
+  const hasEnoughEnergy = energy >= cookEnergy;
   const readyToCook = hasIngredients && hasEnoughEnergy;
   const isDone = potReady(pot, now);
   const remainingSeconds =
@@ -151,7 +152,7 @@ export default function CookModal({
             </div>
 
             <p className="mt-3 text-xs font-bold text-amber-900">
-              Mỗi mẻ tốn {COOK_ENERGY_COST} năng lượng. Hiện có {energy}; hồi 1 điểm/phút.
+              Mỗi mẻ tốn {cookEnergy} năng lượng. Hiện có {energy}; hồi 1 điểm/phút.
             </p>
             <p className="mt-4 mb-2 text-xs font-bold text-amber-900">
               2. Dừng kim trong vùng xanh để gói bánh thành công:

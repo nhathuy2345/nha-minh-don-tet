@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import { INITIAL_POT } from '@/data/initialData';
-import { COOK_ENERGY_COST, regenerateEnergy } from '@/lib/game-energy';
+import { regenerateEnergy } from '@/lib/game-energy';
 import { playGameSound } from '@/lib/game-audio';
 import { potReady } from '@/lib/gameplay';
 import type { CookingPot, DailyMissionId, PlayerStats, QuestActionId } from '@/types/game';
 
-const COOKING_DURATION_MS = 30_000;
-
 interface CookingOptions {
+  cookSeconds: number;
+  cookEnergy: number;
   initialPot?: CookingPot;
   initialEnergyTime: number;
   stats: PlayerStats;
@@ -21,7 +21,7 @@ interface CookingOptions {
   onClose: () => void;
 }
 
-export function useCooking({ initialPot, initialEnergyTime, stats, setStats, soundOn,
+export function useCooking({ cookSeconds, cookEnergy, initialPot, initialEnergyTime, stats, setStats, soundOn,
   showToast, award, recordQuestAction, recordDailyAction, unlock, onClose }: CookingOptions) {
   const [pot, setPot] = useState(initialPot ?? INITIAL_POT);
   const [energyUpdatedAt, setEnergyUpdatedAt] = useState(initialEnergyTime);
@@ -61,13 +61,13 @@ export function useCooking({ initialPot, initialEnergyTime, stats, setStats, sou
     if (pot.status !== 'empty' || cookingStartLock.current) return;
 
     const currentEnergy = regenerateEnergy(stats, energyUpdatedAt);
-    if (currentEnergy.stats.energy < COOK_ENERGY_COST) {
+    if (currentEnergy.stats.energy < cookEnergy) {
       setStats((previous) => ({
         ...previous,
         energy: currentEnergy.stats.energy,
       }));
       setEnergyUpdatedAt(currentEnergy.updatedAt);
-      showToast(`Cần ${COOK_ENERGY_COST} năng lượng để nấu bánh. Năng lượng hồi 1 điểm/phút.`);
+      showToast(`Cần ${cookEnergy} năng lượng để nấu bánh. Năng lượng hồi 1 điểm/phút.`);
       return;
     }
 
@@ -75,18 +75,18 @@ export function useCooking({ initialPot, initialEnergyTime, stats, setStats, sou
     cookingHarvestLock.current = false;
     setStats((previous) => ({
       ...previous,
-      energy: currentEnergy.stats.energy - COOK_ENERGY_COST,
+      energy: currentEnergy.stats.energy - cookEnergy,
     }));
     setEnergyUpdatedAt(currentEnergy.updatedAt);
     setPot({
       status: 'cooking',
       batchCount: 1,
-      endsAt: Date.now() + COOKING_DURATION_MS,
+      endsAt: Date.now() + cookSeconds * 1_000,
     });
     recordQuestAction('cook');
     onClose();
     playGameSound('tap', soundOn);
-    showToast('Gói bánh thành công! Nồi đang luộc, quay lại sau 30 giây nhé.');
+    showToast(`Gói bánh thành công! Nồi đang luộc, quay lại sau ${cookSeconds} giây nhé.`);
   };
 
   const handleHarvestPot = () => {

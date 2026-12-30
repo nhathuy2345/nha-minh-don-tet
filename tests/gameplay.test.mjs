@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { potReady, stageRequirements, setStored } from '../src/lib/gameplay.ts';
+import { isHarvestablePlant, potReady, stageRequirements, setStored } from '../src/lib/gameplay.ts';
 
 test('timed pot and legacy saves use the same readiness boundary', () => {
   const pot = { status: 'cooking', endsAt: 30000 };
@@ -9,6 +9,11 @@ test('timed pot and legacy saves use the same readiness boundary', () => {
   assert.equal(potReady({status:'ready', endsAt:null},0),true);
   assert.equal(potReady({status:'cooking', endsAt:null},0),true);
   assert.equal(potReady({status:'empty', endsAt:null},0),false);
+});
+
+test('legacy furniture marked ready is not harvestable', () => {
+  assert.equal(isHarvestablePlant({imageUrl:'/images/items/bo-ban-ghe.png', isReady:true}), false);
+  assert.equal(isHarvestablePlant({imageUrl:'public/images/items/quat.png'}), true);
 });
 
 test('storage preserves identity, regrowth, last position and old save support', () => {

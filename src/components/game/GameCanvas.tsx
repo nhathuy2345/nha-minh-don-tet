@@ -3,7 +3,7 @@
 import { GameIcon, SavedIcon } from '@/components/game/TetIcons';
 import GameImage from './GameImage';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { CookingPot, DecorationLayoutPreset, PlacedItem } from '@/types/game';
 import { DECORATION_LAYOUTS } from '@/lib/decoration-layouts';
 import type { TreeOrnament } from './MaiDecorModal';
@@ -19,6 +19,7 @@ interface GameCanvasProps {
   decorateMode: boolean;
   isFullFestive?: boolean;
   reducedMotion?: boolean;
+  keyboardNav: boolean;
   onClickPot: () => void;
   onClickItem: (item: PlacedItem) => void;
   onMoveItem: (id: string, posX: number, posY: number) => void;
@@ -48,6 +49,7 @@ export default function GameCanvas({
   decorateMode,
   isFullFestive = false,
   reducedMotion = false,
+  keyboardNav,
   onClickPot,
   onClickItem,
   onMoveItem,
@@ -98,6 +100,21 @@ export default function GameCanvas({
     setDraggingId(null);
   };
 
+  const moveWithKeyboard = (event: KeyboardEvent, id: string, posX: number, posY: number) => {
+    if (!decorateMode || !keyboardNav || draggingId || event.target !== event.currentTarget) return;
+    switch (event.key) {
+      case 'ArrowLeft': posX -= 2; break;
+      case 'ArrowRight': posX += 2; break;
+      case 'ArrowUp': posY -= 2; break;
+      case 'ArrowDown': posY += 2; break;
+      default: return;
+    }
+    event.preventDefault();
+    const position = { posX: clampPosition(posX, 5, 95), posY: clampPosition(posY, 15, 90) };
+    if (id === 'noi-banh') setPotPos(position);
+    else onMoveItem(id, position.posX, position.posY);
+  };
+
   const displayedPot = draggingId === 'noi-banh' && preview ? preview : potPos;
   const getPotLabel = () => {
     if (pot.status === 'empty') return '00:00:00';
@@ -113,7 +130,7 @@ export default function GameCanvas({
       onPointerUp={finishDrag}
       onPointerCancel={finishDrag}
       onPointerLeave={finishDrag}
-      className="relative h-screen w-screen overflow-hidden bg-amber-900 touch-none"
+      className="relative h-full w-full overflow-hidden bg-amber-900 touch-none"
     >
       {/* Ảnh nền sân nhà thay đổi theo kiểu nhà đã chọn */}
       <GameImage src={bgUrl} alt="" loading="eager" fetchPriority="high" draggable={false}
@@ -123,7 +140,7 @@ export default function GameCanvas({
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-amber-500/10 via-transparent to-yellow-300/15 ${
-            reducedMotion ? '' : 'animate-pulse'
+            reducedMotion ? '' : 'motion-safe:animate-pulse'
           }`}
         />
       )}
@@ -132,7 +149,7 @@ export default function GameCanvas({
         <>
           <div className="fixed bottom-24 left-1/2 z-40 w-[min(94vw,48rem)] -translate-x-1/2 rounded-2xl border-2 border-amber-300 bg-red-950/90 p-2 text-center shadow-xl backdrop-blur-sm">
             <p className="mb-1 text-[10px] font-bold text-amber-100">
-              Chế độ trang trí · Kéo thả tự do
+            Kéo thả để di chuyển{keyboardNav && ' hoặc dùng Tab rồi nhấn phím mũi tên'}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-1.5">
               {DECORATION_LAYOUTS.map((layout) => (
@@ -171,12 +188,14 @@ export default function GameCanvas({
       <button
         onPointerDown={() => decorateMode && setDraggingId('noi-banh')}
         onClick={() => !decorateMode && onClickPot()}
+        onKeyDown={(event) => moveWithKeyboard(event, 'noi-banh', potPos.posX, potPos.posY)}
+        tabIndex={decorateMode && !keyboardNav ? -1 : undefined}
         style={{
           left: `${displayedPot.posX}%`,
           top: `${displayedPot.posY}%`,
           zIndex: draggingId === 'noi-banh' ? 50 : 20,
         }}
-        className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 transition ${
+        className={`absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center gap-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${reducedMotion ? '' : 'motion-safe:transition'} ${
           decorateMode
             ? 'cursor-grab rounded-xl ring-2 ring-yellow-300 ring-offset-2 active:cursor-grabbing'
             : 'hover:scale-105 active:scale-95'
@@ -200,11 +219,13 @@ export default function GameCanvas({
         return (
           <div
             key={item.id}
-            role="button"
-            tabIndex={0}
+            role={decorateMode ? 'group' : 'button'}
+            aria-label={item.name}
+            tabIndex={decorateMode && !keyboardNav ? -1 : 0}
             onPointerDown={() => decorateMode && setDraggingId(item.id)}
             onClick={() => !decorateMode && onClickItem(item)}
             onKeyDown={(e) => {
+              if (decorateMode) moveWithKeyboard(e, item.id, item.posX, item.posY);
               if (!decorateMode && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 onClickItem(item);
@@ -215,7 +236,7 @@ export default function GameCanvas({
               top: `${draggingId === item.id && preview ? preview.posY : item.posY}%`,
               zIndex: draggingId === item.id ? 50 : item.zIndex,
             }}
-            className={`absolute -translate-x-1/2 -translate-y-1/2 transition ${
+            className={`absolute -translate-x-1/2 -translate-y-1/2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white ${reducedMotion ? '' : 'motion-safe:transition'} ${
               decorateMode
                 ? 'cursor-grab rounded-xl ring-2 ring-yellow-300 ring-offset-2 active:cursor-grabbing'
                 : 'cursor-pointer hover:scale-105'
@@ -257,7 +278,7 @@ export default function GameCanvas({
               </div>
             )}
             {item.isReady && !decorateMode && (
-              <span className="absolute -top-5 left-1/2 -translate-x-1/2 animate-bounce drop-shadow-md">
+              <span className={`absolute -top-5 left-1/2 -translate-x-1/2 drop-shadow-md ${reducedMotion ? '' : 'motion-safe:animate-bounce'}`}>
                 <GameIcon name="check" className="h-6 w-6" />
               </span>
             )}

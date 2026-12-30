@@ -33,7 +33,7 @@ export function parseSave(input: unknown): GameSave {
     stats.energy > stats.maxEnergy || stats.maxEnergy <= 0 ||
     (saved.energyUpdatedAt !== undefined && !natural(saved.energyUpdatedAt)) ||
     (saved.selectedHouseId !== undefined && !['nha-que','nha-pho','nha-go'].includes(saved.selectedHouseId)) ||
-    [saved.tutorialDone, saved.soundOn, saved.passportRewardClaimed, journey?.cleaned]
+    [saved.tutorialDone, saved.starterHintsDismissed, saved.soundOn, saved.passportRewardClaimed, journey?.cleaned]
       .some(flag => flag !== undefined && typeof flag !== 'boolean') ||
     (saved.lixiClaimedDate != null && typeof saved.lixiClaimedDate !== 'string') ||
     (saved.attendance !== undefined && (!natural(saved.attendance?.streak) ||

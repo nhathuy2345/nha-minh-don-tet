@@ -1,17 +1,3 @@
-export interface Snapshot {
-  game_data: unknown;
-  updated_at: string;
-}
-
-export class SaveConflict extends Error {}
-
-export function selectSave(remote: Snapshot | null, pending: Snapshot & { base: string | null } | null) {
-  if (!pending) return remote?.game_data;
-  if (pending.updated_at === remote?.updated_at) return remote.game_data;
-  if (pending.base !== (remote?.updated_at ?? null)) throw new SaveConflict();
-  return pending.game_data;
-}
-
 // Only one request may be in flight. Keep the newest snapshot while it runs.
 export function createSaveQueue<T>(
   send: (value: T) => Promise<void>,

@@ -8,7 +8,6 @@ import {
   REGIONAL_CUSTOMS,
   STYLE_CHOICES,
   TET_CORE_MESSAGE,
-  TET_DAILY_CHAIN,
   TET_QUOTES,
   TET_THEME_CARDS,
   VIRTUAL_FAMILY,
@@ -23,6 +22,7 @@ import {
   RegionId,
   StyleBranchId,
   TetQuestStageId,
+  TetQuestStage,
   TetThemeCard,
 } from '@/types/game';
 
@@ -31,6 +31,9 @@ type HubTab = 'journey' | 'family' | 'explore' | 'collection' | 'giaothua';
 interface TetHubModalProps {
   onClose: () => void;
   warmth: number;
+  stages: TetQuestStage[];
+  fireworkLimit: number;
+  fireworkFinishedLimit: number;
   completedStages: TetQuestStageId[];
   requirements: Record<TetQuestStageId, string>;
   carpReleased: number;
@@ -57,6 +60,7 @@ interface TetHubModalProps {
   onSendCollectiveWish: (message: string) => void;
   collectiveWishes: string[];
   passportRewardClaimed: boolean;
+  playerName: string;
   onClaimPassportReward: () => void;
   onOpenGiaoThua: () => void;
   onOpenSpringCleaning: () => void;
@@ -108,6 +112,9 @@ function CloudCorner({ className = '' }: { className?: string }) {
 export default function TetHubModal({
   onClose,
   warmth,
+  stages,
+  fireworkLimit,
+  fireworkFinishedLimit,
   completedStages,
   requirements, wishSent, carpReleased, onReleaseCarp, onCountdownDone, onOpenActivity,
   onCompleteStage,
@@ -129,6 +136,7 @@ export default function TetHubModal({
   onSendCollectiveWish,
   collectiveWishes,
   passportRewardClaimed,
+  playerName,
   onClaimPassportReward,
   onOpenGiaoThua,
   onOpenSpringCleaning,
@@ -139,6 +147,8 @@ export default function TetHubModal({
   const [countdownStep, setCountdownStep] = useState(3);
   const [wardName, setWardName] = useState('Phường Bến Nghé');
   const [wishInput, setWishInput] = useState('');
+  const stampCount = EXPLORE_LOCATIONS.filter(loc => exploredLocations.includes(loc.id)).length;
+  const passportComplete = stampCount === EXPLORE_LOCATIONS.length;
 
 
   const regionData = REGIONAL_CUSTOMS.find((r) => r.id === selectedRegion) ?? REGIONAL_CUSTOMS[0];
@@ -270,7 +280,7 @@ export default function TetHubModal({
                   <span aria-hidden="true" className="text-[#D4AF37]"><GameIcon name="mai" /></span>
                 </h3>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {TET_DAILY_CHAIN.map((stage) => {
+                  {stages.map((stage) => {
                     const done = completedStages.includes(stage.id);
                     const requirement = requirements[stage.id];
                     return (
@@ -388,10 +398,10 @@ export default function TetHubModal({
                   <div>
                     <h3 className="flex items-center gap-1.5 text-sm font-extrabold text-[#8B1A1A] sm:text-base">
                       <span aria-hidden="true"><GameIcon name="book" /></span>
-                      Sổ Con Dấu Du Xuân 3 Miền ({exploredLocations.length}/{EXPLORE_LOCATIONS.length})
+                      Sổ Con Dấu Du Xuân 3 Miền ({stampCount}/{EXPLORE_LOCATIONS.length})
                     </h3>
                     <p className="text-[11px] text-[#78350F]">
-                      Ghé thăm đủ {EXPLORE_LOCATIONS.length} điểm để nhận thưởng lớn Đêm Giao Thừa!
+                      Ghé thăm đủ {EXPLORE_LOCATIONS.length} điểm để nhận chứng nhận.{fireworkFinishedLimit > fireworkLimit && ` Hạn mức pháo hoa tăng từ ${fireworkLimit} lên ${fireworkFinishedLimit} lượt/ngày.`}
                     </p>
                   </div>
                   <button
@@ -428,23 +438,32 @@ export default function TetHubModal({
                   })}
                 </div>
 
+                {passportComplete && (
+                  <section className="rounded-2xl border-4 border-double border-[#D4AF37] bg-[#FFFDF7] px-4 py-5 text-center text-[#78350F]">
+                    <GameIcon name="stamp" className="mb-1 h-8 w-8 text-[#9E1B1B]" />
+                    <h4 className="text-lg font-black text-[#8B1A1A]">Chứng nhận hoàn thành Sổ Du Xuân</h4>
+                    <p className="mt-1 break-words font-bold">{playerName}</p>
+                    <p className="mt-1 text-xs">Đã đủ {EXPLORE_LOCATIONS.length} con dấu Du Xuân 3 Miền.</p>
+                    <p className="mt-2 text-sm font-bold text-[#2E7D6F]">Hạn mức {fireworkFinishedLimit} lượt pháo hoa mỗi ngày khi đăng nhập.</p>
+                  </section>
+                )}
                 <button
                   type="button"
-                  disabled={exploredLocations.length < EXPLORE_LOCATIONS.length || passportRewardClaimed}
+                  disabled={!passportComplete || passportRewardClaimed}
                   onClick={onClaimPassportReward}
                   className={`w-full rounded-xl border-2 py-2 text-xs font-black transition ${
                     passportRewardClaimed
                       ? 'border-emerald-500 bg-emerald-100 text-emerald-900'
-                      : exploredLocations.length >= EXPLORE_LOCATIONS.length
+                      : passportComplete
                         ? 'border-[#FCD34D] bg-gradient-to-r from-[#B91C1C] to-[#DC2626] text-white shadow-md hover:brightness-110'
                         : 'cursor-not-allowed border-amber-300 bg-amber-100/70 text-amber-800/70'
                   }`}
                 >
                   {passportRewardClaimed
                     ? <><GameIcon name="check" /> Đã nhận thưởng Sổ Du Xuân 3 Miền</>
-                    : exploredLocations.length >= EXPLORE_LOCATIONS.length
-                      ? <><GameIcon name="gift" /> Nhận thưởng hoàn thành 5 chặng (+10 <GameIcon name="firework" /> Pháo hoa, +500 Xu, +30 Ấm áp)</>
-                      : `Thu thập đủ ${EXPLORE_LOCATIONS.length} con dấu để mở khóa thưởng lớn (${exploredLocations.length}/${EXPLORE_LOCATIONS.length})`}
+                    : passportComplete
+                      ? <><GameIcon name="gift" /> Nhận thưởng hoàn thành (+500 xu, +30 Ấm áp)</>
+                      : `Thu thập đủ ${EXPLORE_LOCATIONS.length} con dấu để mở khóa phần thưởng`}
                 </button>
               </section>
 
@@ -528,7 +547,7 @@ export default function TetHubModal({
                       checked={accessibility.audioDescriptions}
                       onChange={() => onToggleAccessibility('audioDescriptions')}
                     />
-                    Mô tả âm thanh
+                    Đọc thông báo trong sân khi bật tiếng
                   </label>
                   <label className="flex items-center gap-2 text-xs font-semibold">
                     <input
@@ -536,7 +555,7 @@ export default function TetHubModal({
                       checked={accessibility.keyboardNav}
                       onChange={() => onToggleAccessibility('keyboardNav')}
                     />
-                    Điều khiển bàn phím
+                    Di chuyển đồ bằng phím mũi tên
                   </label>
                 </div>
               </section>

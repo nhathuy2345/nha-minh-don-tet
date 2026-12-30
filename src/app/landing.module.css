@@ -4,25 +4,16 @@
   --red-bright: #b52c25;
   --gold: #f5d276;
   --gold-light: #ffe8a3;
-  --font-body: var(--font-body), "Be Vietnam Pro", "Segoe UI", Arial, sans-serif;
-  --font-display: var(--font-display), "Playfair Display", Georgia, serif;
   position: relative;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   color: #fff3d6;
-  background-color: #691317;
-  background-image:
-    linear-gradient(180deg, rgba(94, 16, 20, 0.14) 0%, rgba(94, 16, 20, 0.28) 54%, rgba(94, 16, 20, 0.96) 100%),
-    url('/optimized/landing-bg.webp'),
-    radial-gradient(ellipse at 50% 18%, rgba(216, 81, 32, 0.6), transparent 44%),
-    radial-gradient(ellipse at 50% 65%, rgba(114, 20, 20, 0.58), transparent 62%),
-    repeating-linear-gradient(135deg, rgba(255, 219, 135, 0.025) 0 1px, transparent 1px 9px),
-    linear-gradient(180deg, #83191c, #a52520 52%, #691317);
-  background-position: center top, center top, center, center, center, center;
-  background-attachment: scroll, fixed, scroll, scroll, scroll, scroll;
-  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
-  background-size: 100% 100vh, cover, auto, auto, auto, auto;
-  font-family: var(--font-body);
+  background:
+    radial-gradient(ellipse at 50% 32rem, rgb(169 44 30 / 0.35), transparent 58rem),
+    repeating-linear-gradient(45deg, rgb(255 206 129 / 0.03) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(-45deg, rgb(255 206 129 / 0.03) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #4b1119, #67181c 55%, #350c16);
+  font-family: var(--font-body), "Segoe UI", Arial, sans-serif;
   font-weight: 500;
 }
 
@@ -110,8 +101,8 @@
   position: sticky;
   top: 0;
   z-index: 20;
-  border-bottom: 1px solid rgba(255, 218, 132, 0.55);
-  background: rgba(84, 12, 16, 0.92);
+  border-bottom: 3px double rgba(255, 218, 132, 0.68);
+  background: linear-gradient(180deg, rgb(146 35 27 / 0.98), rgb(100 18 24 / 0.98));
   backdrop-filter: blur(10px);
   box-shadow: 0 6px 24px rgba(34, 3, 5, 0.28);
 }
@@ -124,6 +115,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
+  padding-block: 7px;
 }
 
 .brand {
@@ -141,7 +133,7 @@
 }
 
 .brandName {
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 20px;
   font-weight: 900;
   letter-spacing: 0.04em;
@@ -159,16 +151,17 @@
 .nav {
   display: flex;
   align-items: center;
-  gap: clamp(14px, 2.2vw, 30px);
+  gap: clamp(12px, 1.5vw, 25px);
 }
 
 .nav a {
   position: relative;
   color: #faecc8;
-  font-size: 13.5px;
+  font-size: 12px;
   font-weight: 700;
   text-decoration: none;
   padding: 8px 0;
+  white-space: nowrap;
   transition: color 180ms ease;
 }
 
@@ -200,6 +193,21 @@
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.accountButton {
+  flex: none;
+  padding: 7px 11px;
+  border: 1px solid rgb(255 212 129 / 0.58);
+  border-radius: 7px;
+  color: #ffe7b5;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.accountButton:hover {
+  background: #94332b;
 }
 
 .headerButton,
@@ -267,37 +275,80 @@
   outline-offset: 3px;
 }
 
-/* --- Hero --- */
+/* --- Giao Thua hero --- */
 .hero {
   position: relative;
-  display: grid;
-  min-height: 440px;
-  place-items: center;
-  padding: 34px 20px 38px;
+  display: flex;
+  width: min(96%, 1580px);
+  min-height: clamp(460px, 39vw, 600px);
+  margin-inline: auto;
+  align-items: center;
   isolation: isolate;
-  z-index: 3;
+  overflow: clip;
+  border: 3px double #e9b85d;
+  background: #1e213a;
 }
 
-.hero::before,
 .hero::after {
   position: absolute;
-  z-index: -1;
-  width: min(920px, 95vw);
-  height: 100%;
-  border-bottom: 1px solid rgba(255, 215, 121, 0.42);
-  border-radius: 0 0 50% 50%;
+  z-index: 2;
+  inset: 5px;
+  border: 1px solid rgb(255 218 138 / 0.57);
+  pointer-events: none;
   content: '';
 }
 
-.hero::after {
-  width: min(1080px, 100vw);
-  border-bottom-color: rgba(255, 215, 121, 0.18);
+.heroArtwork {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+
+.heroArtwork img {
+  object-fit: cover;
+  object-position: center 48%;
+}
+
+.heroArtwork::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(23 13 25 / 0.26), rgb(28 15 24 / 0.52) 31%, transparent 65%),
+    linear-gradient(0deg, rgb(56 15 20 / 0.64), transparent 43%);
+  content: '';
+}
+
+.heroOrnaments {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+}
+
+.heroOrnaments::before,
+.heroOrnaments::after {
+  position: absolute;
+  top: 4px;
+  width: clamp(92px, 10.8vw, 162px);
+  aspect-ratio: 2 / 3;
+  background: url('/optimized/tet-2027-dragon.webp') center / contain no-repeat;
+  filter: drop-shadow(0 3px 5px rgb(37 8 13 / 0.54));
+  content: '';
+}
+
+.heroOrnaments::before {
+  left: 4px;
+}
+
+.heroOrnaments::after {
+  right: 4px;
+  transform: scaleX(-1);
 }
 
 .heroContent {
-  position: relative;
-  z-index: 1;
-  width: min(760px, 100%);
+  width: min(43%, 450px);
+  margin-left: clamp(28px, 11vw, 168px);
+  padding-block: 34px 84px;
   text-align: center;
 }
 
@@ -311,119 +362,214 @@
 }
 
 .hero h1 {
-  margin: 0;
-  color: #ffea96;
-  font-family: var(--font-display);
-  font-size: clamp(50px, 6.8vw, 82px);
+  margin: 21px 0 0;
+  color: #fff0b5;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(26px, 2.6vw, 44px);
   font-weight: 900;
-  letter-spacing: 0.03em;
-  line-height: 0.98;
-  text-shadow: 0 3px 0 #8e2c14, 0 7px 0 #5b1014, 0 14px 28px rgba(45, 5, 5, 0.62);
+  line-height: 1.1;
+  text-shadow: 0 2px 0 #561e16, 0 4px 15px #2a1117;
+  text-wrap: balance;
 }
 
 .hero h1 span {
   display: block;
-  margin-top: 8px;
-  font-size: 0.78em;
+  color: #ffe08b;
 }
 
 .heroDescription {
-  max-width: 640px;
-  margin: 22px auto 26px;
-  color: #fff3da;
-  font-size: clamp(15px, 1.9vw, 18px);
+  margin: 11px auto 21px;
+  color: #fff0d6;
+  font-size: clamp(13px, 1.12vw, 16px);
   line-height: 1.65;
-  text-shadow: 0 2px 8px rgba(52, 7, 7, 0.65);
+}
+
+.countdown {
+  width: min(100%, 350px);
+  margin-inline: auto;
+  padding: 13px clamp(12px, 2vw, 21px) 17px;
+  border: 4px double #ffda8d;
+  border-radius: 24px 24px 20px 20px / 18px 18px 24px 24px;
+  background:
+    radial-gradient(ellipse at 50% -20%, #ab4322, transparent 76%),
+    linear-gradient(160deg, #951d20, #5d101a);
+  box-shadow: 0 0 0 2px #88211b, 0 6px 22px rgb(25 8 21 / 0.48);
+}
+
+.countdownTitle,
+.countdownGreeting {
+  color: #ffe8a5;
+  font-weight: 800;
+}
+
+.countdownTitle {
+  margin: 0 auto 9px;
+  font-size: 13px;
+  line-height: 1.35;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.countdownGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 0;
+}
+
+.countdownUnit {
+  display: flex;
+  min-width: 0;
+  padding: 5px 2px 6px;
+  flex-direction: column-reverse;
+  border: 1px solid rgb(255 205 116 / 0.42);
+  border-radius: 7px;
+  background: rgb(58 7 16 / 0.5);
+  color: #ffe5a4;
+}
+
+.countdownUnit dt {
+  margin-top: 1px;
+  font-size: 10px;
+}
+
+.countdownUnit dd {
+  margin: 0;
+  font-size: clamp(20px, 2.2vw, 28px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1.05;
+}
+
+.heroActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+}
+
+.playButton,
+.heroSecondary {
+  display: inline-flex;
+  min-height: 45px;
+  padding: 7px 15px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  transition: transform 180ms ease, filter 180ms ease;
 }
 
 .playButton {
-  display: flex;
-  width: min(360px, 100%);
-  min-height: 74px;
-  margin: 0 auto;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #fff2ab;
-  border-radius: 18px;
-  background: linear-gradient(180deg, #ffeb9c 0%, #efb840 100%);
-  box-shadow: 0 0 0 4px rgba(214, 137, 27, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.75), 0 12px 28px rgba(49, 4, 4, 0.36);
-  color: #67150e;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 220ms ease, filter 220ms ease, box-shadow 220ms ease;
+  border: 3px double #ffe7a1;
+  background: linear-gradient(180deg, #f5c871, #d5832c 7%, #a72e20 20%, #6c1019);
+  box-shadow: 0 0 18px rgb(255 173 58 / 0.38);
+  color: #fff3c3;
+  text-transform: uppercase;
 }
 
-.playButton:hover {
-  filter: brightness(1.07);
-  transform: translateY(-4px) scale(1.025);
-  box-shadow: 0 0 0 5px rgba(255, 219, 112, 0.4), 0 16px 32px rgba(49, 4, 4, 0.44), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+.heroSecondary {
+  border: 1px solid #df9d4b;
+  background: rgb(99 19 25 / 0.87);
+  color: #fff3d6;
 }
 
-.playButton:active {
-  transform: translateY(-1px) scale(0.99);
-}
-
-.playButtonTitle {
-  font-family: var(--font-display);
-  font-size: 21px;
-  font-weight: 900;
-  letter-spacing: 0.03em;
-}
-
-.playButtonCaption {
-  margin-top: 3px;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.heroBadges {
-  display: flex;
-  margin-top: 22px;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.heroBadges a {
-  border: 1px solid rgba(255, 222, 141, 0.72);
-  border-radius: 999px;
-  background: rgba(78, 12, 15, 0.52);
-  color: #ffeaaf;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 8px 16px;
-  text-decoration: none;
-  transition: transform 180ms ease, background-color 180ms ease, border-color 180ms ease;
-}
-
-.heroBadges a:hover {
+.playButton:hover,
+.heroSecondary:hover {
+  filter: brightness(1.14);
   transform: translateY(-2px);
-  border-color: var(--gold-light);
-  background: rgba(139, 34, 29, 0.88);
 }
 
-.fireworkLeft,
-.fireworkRight {
-  position: absolute;
-  top: 26%;
-  width: 120px;
-  height: 120px;
-  border-radius: 50%;
-  background: repeating-conic-gradient(from 0deg, transparent 0deg 9deg, rgba(255, 216, 117, 0.55) 10deg 11deg, transparent 12deg 20deg);
-  mask-image: radial-gradient(circle, transparent 0 22%, #000 23% 24%, transparent 25% 100%);
-  opacity: 0.55;
+.activities {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  width: min(990px, calc(100% - 48px));
+  margin: -62px auto 11px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.25vw, 16px);
 }
 
-.fireworkLeft {
-  left: max(5%, calc((100% - 1100px) / 2));
+.activity {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 4px double #eabe74;
+  border-radius: 12px;
+  background: linear-gradient(170deg, #9b2c22, #67141a);
+  box-shadow: 0 5px 14px rgb(36 8 11 / 0.45);
+  color: #fff0c5;
+  text-align: center;
+  text-decoration: none;
+  transition: transform 180ms ease, filter 180ms ease;
 }
 
-.fireworkRight {
-  right: max(5%, calc((100% - 1100px) / 2));
-  top: 18%;
-  transform: scale(0.74);
+.activity:hover {
+  filter: brightness(1.09);
+  transform: translateY(-3px);
+}
+
+.activityArtwork,
+.shopArtwork {
+  position: relative;
+  height: clamp(90px, 9.4vw, 128px);
+  overflow: hidden;
+  border-bottom: 1px solid #eabe74;
+  background: #3b2229;
+}
+
+.activityArtwork img {
+  object-fit: cover;
+}
+
+.fireworkArtwork img {
+  object-position: center top;
+  transform: scale(1.9);
+  transform-origin: 54% 0;
+}
+
+.shopArtwork {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px;
+  background: radial-gradient(ellipse at 50% 8%, #fff2c7, #d8a360);
+}
+
+.shopArtwork img {
+  width: 28%;
+  height: 85%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.shopArtwork img:nth-child(2) {
+  width: 48%;
+}
+
+.shopArtwork img:last-child {
+  width: 16%;
+  align-self: flex-start;
+  object-position: top;
+}
+
+.activityTitle {
+  padding: 8px 6px 0;
+  color: #ffe6a2;
+  font-size: clamp(11px, 1.16vw, 15px);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.activityDetail {
+  padding: 2px 6px 9px;
+  font-size: 11px;
+  line-height: 1.35;
 }
 
 /* --- Shared Section Headings --- */
@@ -449,7 +595,7 @@
 .fireworkInfo h2 {
   margin: 0;
   color: #ffe28b;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(26px, 3.2vw, 36px);
   font-weight: 900;
   text-shadow: 0 2px 6px rgba(45, 4, 4, 0.45);
@@ -531,7 +677,7 @@
 .houseInfo h3 {
   margin: 0;
   color: #ffe28e;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 18px;
   text-transform: uppercase;
 }
@@ -610,7 +756,7 @@
 .featureCard h3 {
   margin: 0 0 8px;
   color: #ffe494;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 18px;
   line-height: 1.3;
 }
@@ -651,7 +797,7 @@
   border-radius: 999px;
   background: linear-gradient(180deg, #ffe58d, #e4a534);
   color: #5e100d;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 15px;
   font-weight: 900;
   box-shadow: 0 4px 10px rgba(32, 3, 5, 0.3);
@@ -660,7 +806,7 @@
 .guideStep h3 {
   margin: 0 0 8px;
   color: #ffe494;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 17px;
   line-height: 1.3;
 }
@@ -864,7 +1010,7 @@
 }
 
 .footerBrand span:first-child {
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-weight: 900;
   letter-spacing: 0.08em;
   color: var(--gold-light);
@@ -910,7 +1056,7 @@
 .legalTitle {
   margin: 0;
   color: #ffea96;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(32px, 5vw, 52px);
   font-weight: 900;
   line-height: 1.15;
@@ -1015,7 +1161,7 @@
   border-radius: 999px;
   background: linear-gradient(180deg, #ffe58d, #e4a534);
   color: #5e100d;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: 14px;
   font-weight: 900;
 }
@@ -1023,7 +1169,7 @@
 .legalCardHeader h2 {
   margin: 0;
   color: #ffe494;
-  font-family: var(--font-display);
+  font-family: var(--font-display), Georgia, serif;
   font-size: clamp(18px, 2.2vw, 22px);
   font-weight: 800;
 }
@@ -1105,7 +1251,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .headerInner {
     width: calc(100% - 28px);
     min-height: 66px;
@@ -1119,7 +1265,8 @@
     font-size: 8.5px;
   }
 
-  .nav {
+  .nav,
+  .accountButton {
     display: none;
   }
 
@@ -1159,15 +1306,54 @@
   }
 
   .hero {
-    min-height: 380px;
-    padding: 46px 18px 40px;
+    width: calc(100% - 18px);
+    min-height: 0;
+    flex-direction: column;
+    align-items: stretch;
+    background: linear-gradient(155deg, #761d1d, #481017);
   }
 
-  .fireworkLeft,
-  .fireworkRight {
-    width: 75px;
-    height: 75px;
-    opacity: 0.35;
+  .heroArtwork {
+    position: relative;
+    flex: none;
+    aspect-ratio: 16 / 10;
+    z-index: auto;
+  }
+
+  .heroArtwork img {
+    object-position: 74% 47%;
+  }
+
+  .heroArtwork::after {
+    background: linear-gradient(0deg, #6b191b, transparent 25%);
+  }
+
+  .heroOrnaments {
+    display: none;
+  }
+
+  .heroContent {
+    z-index: 1;
+    width: min(100%, 470px);
+    margin: -12px auto 0;
+    padding: 0 18px 25px;
+  }
+
+  .hero h1 {
+    margin-top: 15px;
+    font-size: clamp(24px, 5vw, 38px);
+  }
+
+  .activities {
+    width: calc(100% - 28px);
+    margin-top: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .activityArtwork,
+  .shopArtwork {
+    height: auto;
+    aspect-ratio: 16 / 9;
   }
 
   .houseGrid {
@@ -1225,7 +1411,8 @@
   .headerButton,
   .bottomButton,
   .playButton,
-  .heroBadges a,
+  .heroSecondary,
+  .activity,
   .houseCard,
   .houseImage img,
   .featureCard,

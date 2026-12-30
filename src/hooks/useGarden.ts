@@ -1,11 +1,11 @@
 import { useEffect, useState, type Dispatch, type SetStateAction } from 'react';
 import { INITIAL_PLACED_ITEMS } from '@/data/initialData';
-import { SHOP_ITEMS, type DecorationBundle, type ShopItem } from '@/data/shop';
+import type { DecorationBundle, ShopItem } from '@/data/shop';
 import type { TreeOrnament } from '@/components/game/MaiDecorModal';
 import type { Loaded } from '@/lib/game-storage';
 import type { ActiveModal, DailyMissionId, DecorationLayoutPreset, PlacedItem, PlayerStats, QuestActionId } from '@/types/game';
 import { getAvailableDecorationPosition, getLayoutPosition } from '@/lib/decoration-layouts';
-import { setStored } from '@/lib/gameplay';
+import { isHarvestablePlant, setStored } from '@/lib/gameplay';
 import { playGameSound } from '@/lib/game-audio';
 
 const PLANT_REGROW_DURATION_MS = 2 * 60_000;
@@ -37,11 +37,12 @@ const normalizeSavedItems = (items: unknown): PlacedItem[] => {
         defaultPosY: 38,
       };
     }
-    if (
-      /quất|lộc/i.test(item.name) &&
-      !item.isReady &&
-      typeof item.readyAt !== 'number'
-    ) {
+    if (!isHarvestablePlant(normalizedItem)) {
+      if (!item.isReady && item.readyAt === undefined) return normalizedItem;
+      const { readyAt: _readyAt, ...decoration } = normalizedItem;
+      return { ...decoration, isReady: false };
+    }
+    if (!item.isReady && typeof item.readyAt !== 'number') {
       return {
         ...normalizedItem,
         readyAt: Date.now() + PLANT_REGROW_DURATION_MS,
@@ -53,6 +54,7 @@ const normalizeSavedItems = (items: unknown): PlacedItem[] => {
 
 interface GardenOptions {
   loaded: Loaded;
+  shopItems: ShopItem[];
   stats: PlayerStats;
   setStats: Dispatch<SetStateAction<PlayerStats>>;
   setActiveModal: (modal: ActiveModal) => void;
@@ -63,7 +65,7 @@ interface GardenOptions {
   unlock: (id: string) => void;
 }
 
-export function useGarden({ loaded, stats, setStats, setActiveModal, recordDailyAction,
+export function useGarden({ loaded, shopItems, stats, setStats, setActiveModal, recordDailyAction,
   recordQuestAction, showToast, soundOn, unlock }: GardenOptions) {
   const { saved } = loaded;
   const [potPos, setPotPos] = useState(() => {
@@ -161,7 +163,7 @@ export function useGarden({ loaded, stats, setStats, setActiveModal, recordDaily
       return;
     }
 
-    if (item.isReady) {
+    if (isHarvestablePlant(item) && item.isReady) {
       recordDailyAction('harvest');
       const readyAt = Date.now() + PLANT_REGROW_DURATION_MS;
       setItems((prev) =>
@@ -218,7 +220,7 @@ export function useGarden({ loaded, stats, setStats, setActiveModal, recordDaily
 
     const bundleItems: ShopItem[] = [];
     for (const itemId of bundle.itemIds) {
-      const shopItem = SHOP_ITEMS.find((item) => item.id === itemId);
+      const shopItem = shopItems.find((item) => item.id === itemId);
       if (!shopItem) {
         console.error(`Không tìm thấy vật phẩm "${itemId}" trong bộ ${bundle.id}.`);
         showToast('Bộ trang trí hiện không khả dụng.');
@@ -241,6 +243,7 @@ export function useGarden({ loaded, stats, setStats, setActiveModal, recordDaily
         isReady: false,
         ...(shopItem.id === 'cay-quat' ? { readyAt: Date.now() + PLANT_REGROW_DURATION_MS } : {}),
       };
+      if (isHarvestablePlant(placedItem)) placedItem.readyAt = Date.now() + PLANT_REGROW_DURATION_MS;
       stagedItems.push(placedItem);
 
     });
