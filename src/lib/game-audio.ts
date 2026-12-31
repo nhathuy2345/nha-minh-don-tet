@@ -5,6 +5,7 @@ const MUSIC_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880, 698.46
 let audioContext: AudioContext | null = null;
 let musicTimer: number | null = null;
 let musicNote = 0;
+let cancelPendingSpeech: (() => void) | null = null;
 
 function getAudioContext() {
   if (typeof window === 'undefined') return null;
@@ -94,25 +95,42 @@ export function playGameSound(sound: GameSound, enabled: boolean) {
 }
 
 export function stopVietnameseSpeech() {
+  cancelPendingSpeech?.();
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   window.speechSynthesis.cancel();
 }
 
 export function speakVietnamese(text: string, enabled: boolean) {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
+  stopVietnameseSpeech();
   if (!enabled || !text.trim()) return;
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
 
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'vi-VN';
-  utterance.rate = 0.98;
-  utterance.pitch = 1.02;
+  const synthesis = window.speechSynthesis;
+  const speakIfVoiceAvailable = () => {
+    const vietnameseVoices = synthesis.getVoices().filter((voice) => /^vi(?:-|$)/i.test(voice.lang));
+    // Web Speech exposes no gender field. Prefer voices identifiable by name.
+    const voice = vietnameseVoices.find(({ name }) => /hoai\s*my|\bfemale\b/i.test(name))
+      ?? vietnameseVoices[0];
+    if (!voice) return false;
 
-  const voices = window.speechSynthesis.getVoices();
-  const viVoice = voices.find((v) => v.lang.toLowerCase().startsWith('vi'));
-  if (viVoice) {
-    utterance.voice = viVoice;
-  }
+    cancelPendingSpeech?.();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = voice.lang;
+    utterance.voice = voice;
+    utterance.rate = 0.98;
+    utterance.pitch = 1.02;
+    synthesis.speak(utterance);
+    return true;
+  };
 
-  window.speechSynthesis.speak(utterance);
+  if (speakIfVoiceAvailable()) return;
+
+  // Some browsers populate the voice list asynchronously on the first request.
+  const timeout = window.setTimeout(() => cancelPendingSpeech?.(), 2000);
+  cancelPendingSpeech = () => {
+    synthesis.removeEventListener('voiceschanged', speakIfVoiceAvailable);
+    window.clearTimeout(timeout);
+    cancelPendingSpeech = null;
+  };
+  synthesis.addEventListener('voiceschanged', speakIfVoiceAvailable);
 }
